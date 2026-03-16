@@ -15,6 +15,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     loadModelViewer().then(() => {
+        const loadedModels = new Set();
+        let currentLoadingModel = null;
+
         const lightbox = {
             overlay: null,
             container: null,
@@ -23,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
             closeBtn: null,
             view3DBtn: null,
             title: null,
+            loading: null,
 
             init() {
                 this.createElements();
@@ -69,12 +73,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 this.title = document.createElement('div');
                 this.title.className = 'lightbox-title';
 
+                this.loading = document.createElement('div');
+                this.loading.className = 'lightbox-loading';
+                this.loading.innerHTML = `
+                    <div class="loading-spinner">
+                        <div class="spinner-ring"></div>
+                        <div class="spinner-ring"></div>
+                        <div class="spinner-ring"></div>
+                    </div>
+                    <div class="loading-text">Carregando Modelo 3D</div>
+                `;
+                this.loading.style.display = 'none';
+
                 this.container.appendChild(this.closeBtn);
 
                 this.container.appendChild(this.view3DBtn);
                 this.container.appendChild(this.image);
                 this.container.appendChild(this.modelViewer);
                 this.container.appendChild(this.title);
+                this.container.appendChild(this.loading);
                 this.overlay.appendChild(this.container);
                 document.body.appendChild(this.overlay);
             },
@@ -107,6 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 this.image.src = imageSrc;
                 this.image.style.display = 'block';
                 this.modelViewer.style.display = 'none';
+                this.loading.style.display = 'none';
 
                 if (model3d) {
                     this.view3DBtn.style.display = 'block';
@@ -128,16 +146,60 @@ document.addEventListener('DOMContentLoaded', () => {
                 this.is3DMode = false;
                 this.modelViewer.style.display = 'none';
                 this.image.style.display = 'block';
+                this.loading.style.display = 'none';
+                this.loading.innerHTML = `
+                    <div class="loading-spinner">
+                        <div class="spinner-ring"></div>
+                        <div class="spinner-ring"></div>
+                        <div class="spinner-ring"></div>
+                    </div>
+                    <div class="loading-text">Carregando Modelo 3D</div>
+                `;
+                currentLoadingModel = null;
             },
 
             open3D(modelSrc, title) {
                 this.title.textContent = title;
                 this.image.style.display = 'none';
                 this.modelViewer.style.display = 'block';
-                this.modelViewer.src = modelSrc;
                 this.view3DBtn.style.display = 'none';
                 this.overlay.classList.add('active');
                 document.body.style.overflow = 'hidden';
+
+                if (!loadedModels.has(modelSrc)) {
+                    this.loading.style.display = 'flex';
+                    currentLoadingModel = modelSrc;
+                    
+                    const onModelLoad = () => {
+                        this.loading.style.display = 'none';
+                        loadedModels.add(modelSrc);
+                        currentLoadingModel = null;
+                        this.modelViewer.removeEventListener('load', onModelLoad);
+                        this.modelViewer.removeEventListener('error', onModelError);
+                    };
+                    
+                    const onModelError = () => {
+                        this.loading.innerHTML = `
+                            <div class="loading-error">
+                                <span>⚠️</span>
+                                <div>Erro ao carregar modelo</div>
+                            </div>
+                        `;
+                        setTimeout(() => {
+                            this.loading.style.display = 'none';
+                            this.close();
+                        }, 2000);
+                        currentLoadingModel = null;
+                        this.modelViewer.removeEventListener('load', onModelLoad);
+                        this.modelViewer.removeEventListener('error', onModelError);
+                    };
+                    
+                    this.modelViewer.addEventListener('load', onModelLoad);
+                    this.modelViewer.addEventListener('error', onModelError);
+                    this.modelViewer.src = modelSrc;
+                } else {
+                    this.modelViewer.src = modelSrc;
+                }
             },
 
             updateContent() {
