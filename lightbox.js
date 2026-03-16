@@ -21,8 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
             image: null,
             modelViewer: null,
             closeBtn: null,
-            prevBtn: null,
-            nextBtn: null,
             view3DBtn: null,
             title: null,
 
@@ -43,15 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 this.closeBtn.innerHTML = '×';
                 this.closeBtn.setAttribute('aria-label', 'Fechar');
 
-                this.prevBtn = document.createElement('button');
-                this.prevBtn.className = 'lightbox-nav lightbox-prev';
-                this.prevBtn.innerHTML = '‹';
-                this.prevBtn.setAttribute('aria-label', 'Anterior');
 
-                this.nextBtn = document.createElement('button');
-                this.nextBtn.className = 'lightbox-nav lightbox-next';
-                this.nextBtn.innerHTML = '›';
-                this.nextBtn.setAttribute('aria-label', 'Próximo');
 
                 this.view3DBtn = document.createElement('button');
                 this.view3DBtn.className = 'lightbox-3d-btn';
@@ -80,8 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 this.title.className = 'lightbox-title';
 
                 this.container.appendChild(this.closeBtn);
-                this.container.appendChild(this.prevBtn);
-                this.container.appendChild(this.nextBtn);
+
                 this.container.appendChild(this.view3DBtn);
                 this.container.appendChild(this.image);
                 this.container.appendChild(this.modelViewer);
@@ -92,8 +81,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             bindEvents() {
                 this.closeBtn.addEventListener('click', () => this.close());
-                this.prevBtn.addEventListener('click', (e) => { e.stopPropagation(); this.prev(); });
-                this.nextBtn.addEventListener('click', (e) => { e.stopPropagation(); this.next(); });
                 this.view3DBtn.addEventListener('click', (e) => { e.stopPropagation(); this.toggle3D(); });
 
                 this.overlay.addEventListener('click', (e) => {
@@ -103,8 +90,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.addEventListener('keydown', (e) => {
                     if (!this.overlay.classList.contains('active')) return;
                     if (e.key === 'Escape') this.close();
-                    if (e.key === 'ArrowLeft') this.prev();
-                    if (e.key === 'ArrowRight') this.next();
                 });
             },
 
@@ -133,8 +118,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     this.view3DBtn.style.display = 'none';
                 }
 
-                this.prevBtn.style.display = 'none';
-                this.nextBtn.style.display = 'none';
                 this.overlay.classList.add('active');
                 document.body.style.overflow = 'hidden';
             },
@@ -153,8 +136,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 this.modelViewer.style.display = 'block';
                 this.modelViewer.src = modelSrc;
                 this.view3DBtn.style.display = 'none';
-                this.prevBtn.style.display = 'block';
-                this.nextBtn.style.display = 'block';
                 this.overlay.classList.add('active');
                 document.body.style.overflow = 'hidden';
             },
@@ -181,26 +162,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     this.view3DBtn.innerHTML = '🎯 Ver 3D';
                 }
 
-                this.prevBtn.style.display = this.items.length > 1 ? 'block' : 'none';
-                this.nextBtn.style.display = this.items.length > 1 ? 'block' : 'none';
             },
 
             toggle3D() {
                 this.is3DMode = !this.is3DMode;
                 this.updateContent();
             },
-
-            prev() {
-                this.currentIndex = (this.currentIndex - 1 + this.items.length) % this.items.length;
-                this.is3DMode = false;
-                this.updateContent();
-            },
-
-            next() {
-                this.currentIndex = (this.currentIndex + 1) % this.items.length;
-                this.is3DMode = false;
-                this.updateContent();
-            }
         };
 
         const carousel = {
